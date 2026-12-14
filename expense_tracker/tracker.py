@@ -1,7 +1,7 @@
 from collections import defaultdict          # dict with a default value
 from expense_tracker.models import Expense, Category
 from expense_tracker.storage import JSONStorage
-
+import csv
 
 class Tracker:
     """Main logic: manage expenses and budgets."""
@@ -79,3 +79,16 @@ class Tracker:
                 "exceeded": used > limit,
             })
         return status
+
+    # ---------- Export ----------
+    def export_csv(self, path: str, month: str | None = None) -> int:
+        """Export expenses to a CSV file. Returns how many rows were written."""
+        rows = self.filter(month=month)
+        with open(path, "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(
+                f, fieldnames=["id", "date", "category", "amount", "description"]
+            )                                    # DictWriter = writes dicts as CSV rows
+            writer.writeheader()                 # first line: column names
+            for e in rows:
+                writer.writerow(e.to_dict())
+        return len(rows)
