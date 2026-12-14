@@ -1,0 +1,20 @@
+name: tests                       # the name shown on GitHub
+
+on: [push, pull_request]          # WHEN to run: on every push and pull request
+
+jobs:
+  test:
+    runs-on: ubuntu-latest        # GitHub lends us a free Ubuntu machine
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]   # test on 3 versions
+
+    steps:
+      - uses: actions/checkout@v4                # 1. download your code
+      - uses: actions/setup-python@v5            # 2. install Python
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install dependencies               # 3. install the libraries
+        run: pip install -r requirements.txt
+      - name: Run tests with coverage            # 4. run the tests
+        run: pytest --cov=expense_tracker --cov-report=term-missing
